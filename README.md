@@ -1,7 +1,7 @@
 # Skills_Plot
 數據分析2D、3D繪圖技能
 
-**資料分析圖繪製大師**（`plot-data-analysis-figures`）v1.3.1：把 CSV、Excel 或貼上的數值畫成論文、報告等級的統計圖，可用於 Claude 與 Gemini，也可在本機以 Python 執行。
+**資料分析圖繪製大師**（`plot-data-analysis-figures`）v1.3.2：把 CSV、Excel 或貼上的數值畫成論文、報告等級的統計圖，可用於 Claude 與 Gemini，也可在本機以 Python 執行。
 
 ![圖型總覽](examples/images/chart_gallery.png)
 
@@ -52,6 +52,10 @@ python plot-data-analysis-figures/scripts/dataplot.py compose examples/pareto.js
 | `dist/` | 安裝檔與說明書 |
 | `examples/` | 規格檔、模擬資料、成品圖 |
 | `tests/` | 數值與檢核測試：`python tests/test_dataplot.py` |
+
+## 授權
+
+[MIT License](LICENSE)，Copyright (c) 2026 CSChangtw。可自由使用、修改與散布，須保留著作權與授權聲明。此授權不及於下述參考來源工具。
 
 ## 來源與限制
 

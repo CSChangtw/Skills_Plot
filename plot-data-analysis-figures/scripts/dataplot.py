@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""dataplot.py — 資料分析圖繪製引擎 v1.3.1（plot-data-analysis-figures）
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 CSChangtw
+"""dataplot.py — 資料分析圖繪製引擎 v1.3.2（plot-data-analysis-figures）
 
 子指令
   inspect    資料檔 [--goal 目的]                      盤點欄位、缺值、樣本數並推薦圖型
@@ -28,7 +30,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Ellipse, Rectangle
 from scipy import stats
 
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 MM = 1 / 25.4
 INK, MUTED, GRID = "#222222", "#6B6B6B", "#E3E3E3"
 
