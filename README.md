@@ -1,7 +1,7 @@
 # Skills_Plot
 數據分析2D、3D繪圖技能
 
-**資料分析圖繪製大師**（`plot-data-analysis-figures`）v1.3.2：把 CSV、Excel 或貼上的數值畫成論文、報告等級的統計圖，可用於 Claude 與 Gemini，也可在本機以 Python 執行。
+**工程數據分析繪圖技能**（`plot-data-analysis-figures`）v1.3.2：把 CSV、Excel 或貼上的數值畫成論文、報告等級的統計圖，可用於 Claude 與 Gemini，也可在本機以 Python 執行。
 
 ![圖型總覽](examples/images/chart_gallery.png)
 
@@ -9,9 +9,9 @@
 
 | 平台 | 檔案 | 安裝方式 |
 |---|---|---|
-| Claude | [plot-data-analysis-figures.skill](dist/plot-data-analysis-figures.skill) | 於技能設定頁上傳 |
-| Gemini | [plot-data-analysis-figures.zip](dist/plot-data-analysis-figures.zip) | 設定 → Skills → 上傳，再回清單確認已出現；檔名不可更改 |
-| 說明書 | [install_manual.html](dist/install_manual.html) | 下載後以瀏覽器開啟 |
+| Claude | [plot-data-analysis-figures.zip](dist/plot-data-analysis-figures.zip) | Plugins → Add → Upload plugin；舊版介面為 Customize → Skills → + → Upload a skill |
+| Gemini | [plot-data-analysis-figures.zip](dist/plot-data-analysis-figures.zip) | 限個人 Google 帳號；Settings → Skills → Upload，再回清單確認已出現；檔名不可更改 |
+| 安裝操作手冊 | [install_manual.html](dist/install_manual.html) | 下載後以瀏覽器開啟 |
 
 ## 功能
 
