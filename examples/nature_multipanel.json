@@ -1,0 +1,80 @@
+{
+ "journal": "nature",
+ "column": "double",
+ "height_mm": 120,
+ "lang": "zh",
+ "layout": [
+  [
+   "a",
+   "a",
+   "b"
+  ],
+  [
+   "c",
+   "d",
+   "e"
+  ]
+ ],
+ "height_ratios": [
+  1.2,
+  1
+ ],
+ "color_map": {
+  "對照組": "#0072B2",
+  "飛灰20%": "#D55E00",
+  "爐石40%": "#56B4E9"
+ },
+ "panels": [
+  {
+   "id": "a",
+   "type": "line",
+   "data": "data/strength.csv",
+   "x": "齡期 (天)",
+   "y": "抗壓強度 (MPa)",
+   "group": "配比",
+   "error": "ci95",
+   "title": "強度發展"
+  },
+  {
+   "id": "b",
+   "type": "scatter",
+   "data": "data/mix.csv",
+   "x": "水膠比",
+   "y": "28天強度 (MPa)",
+   "fit": "linear",
+   "title": "水膠比與強度",
+   "xlabel": "水膠比 (–)"
+  },
+  {
+   "id": "c",
+   "type": "bar",
+   "data": "data/strength.csv",
+   "x": "配比",
+   "y": "抗壓強度 (MPa)",
+   "where": "`齡期 (天)` == 28",
+   "color_by_x": true,
+   "test": "welch",
+   "title": "28 天強度"
+  },
+  {
+   "id": "d",
+   "type": "box",
+   "data": "data/slump.csv",
+   "x": "供料廠",
+   "y": "坍度 (mm)",
+   "title": "各廠坍度",
+   "color": "#7A7A7A"
+  },
+  {
+   "id": "e",
+   "type": "corr",
+   "data": "data/mix.csv",
+   "y": [
+    "水膠比",
+    "坍度 (mm)",
+    "28天強度 (MPa)"
+   ],
+   "title": "相關結構"
+  }
+ ]
+}

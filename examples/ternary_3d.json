@@ -1,0 +1,70 @@
+{
+ "journal": "elsevier",
+ "column": "double",
+ "height_mm": 150,
+ "layout": [
+  [
+   "a",
+   "b"
+  ],
+  [
+   "c",
+   "d"
+  ]
+ ],
+ "panels": [
+  {
+   "id": "a",
+   "type": "ternary",
+   "data": "data/ternary.csv",
+   "y": [
+    "水泥",
+    "飛灰",
+    "爐石粉"
+   ],
+   "value": "28天強度 (MPa)",
+   "fill": true,
+   "fit": "quadratic",
+   "label": "編號",
+   "guide": "T32",
+   "title": "膠結材占比與強度"
+  },
+  {
+   "id": "b",
+   "type": "contour",
+   "data": "data/response.csv",
+   "x": "水膠比",
+   "y": "砂率 (%)",
+   "z": "坍流度 (mm)",
+   "fit": "quadratic",
+   "values": true,
+   "xlabel": "水膠比 (–)",
+   "title": "坍流度反應曲面（俯視）"
+  },
+  {
+   "id": "c",
+   "type": "surface",
+   "data": "data/response.csv",
+   "x": "水膠比",
+   "y": "砂率 (%)",
+   "z": "坍流度 (mm)",
+   "fit": "quadratic",
+   "floor": true,
+   "xlabel": "水膠比 (–)",
+   "title": "同一曲面之三維形狀"
+  },
+  {
+   "id": "d",
+   "type": "waterfall3d",
+   "data": "data/temperature.csv",
+   "x": "時間 (h)",
+   "y": "深度 (m)",
+   "z": "溫度 (°C)",
+   "zlim": [
+    20,
+    62
+   ],
+   "title": "各深度溫度歷時"
+  }
+ ]
+}

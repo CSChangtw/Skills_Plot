@@ -1,0 +1,55 @@
+{
+ "journal": "elsevier",
+ "column": "double",
+ "height_mm": 150,
+ "layout": [
+  [
+   "a",
+   "b"
+  ],
+  [
+   "c",
+   "d"
+  ]
+ ],
+ "panels": [
+  {
+   "id": "a",
+   "type": "dist3d",
+   "data": "data/design.csv",
+   "x": "方案",
+   "y": "平均強度 (MPa)",
+   "error_col": "標準差",
+   "refs": "28",
+   "xlabel": "抗壓強度 (MPa)",
+   "title": "三方案低於 28 MPa 之機率"
+  },
+  {
+   "id": "b",
+   "type": "hist3d",
+   "data": "data/production.csv",
+   "x": "坍度 (mm)",
+   "y": "28天強度 (MPa)",
+   "title": "坍度與強度之次數分布"
+  },
+  {
+   "id": "c",
+   "type": "kde3d",
+   "data": "data/production.csv",
+   "where": "強度等級 == '280級'",
+   "x": "坍度 (mm)",
+   "y": "28天強度 (MPa)",
+   "floor": true,
+   "title": "280 級聯合機率密度"
+  },
+  {
+   "id": "d",
+   "type": "kde2d",
+   "data": "data/production.csv",
+   "where": "強度等級 == '280級'",
+   "x": "坍度 (mm)",
+   "y": "28天強度 (MPa)",
+   "title": "同一分布之 50／80／95% 範圍"
+  }
+ ]
+}

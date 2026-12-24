@@ -1,0 +1,53 @@
+{
+ "journal": "elsevier",
+ "column": "double",
+ "height_mm": 130,
+ "layout": [
+  [
+   "a",
+   "b"
+  ],
+  [
+   "c",
+   "d"
+  ]
+ ],
+ "panels": [
+  {
+   "id": "a",
+   "type": "pareto",
+   "data": "data/defects.csv",
+   "x": "缺失項目",
+   "y": "件數",
+   "ylabel": "件數 (件)",
+   "title": "縱式柱狀：件數"
+  },
+  {
+   "id": "b",
+   "type": "pareto",
+   "data": "data/defects.csv",
+   "x": "缺失項目",
+   "y": "改善費用 (千元)",
+   "title": "縱式柱狀：改善費用"
+  },
+  {
+   "id": "c",
+   "type": "pareto",
+   "data": "data/defects.csv",
+   "x": "缺失項目",
+   "y": "件數",
+   "xlabel": "件數 (件)",
+   "horizontal": true,
+   "title": "橫式長條：件數"
+  },
+  {
+   "id": "d",
+   "type": "pareto",
+   "data": "data/defects.csv",
+   "x": "缺失項目",
+   "y": "改善費用 (千元)",
+   "horizontal": true,
+   "title": "橫式長條：改善費用"
+  }
+ ]
+}
