@@ -51,7 +51,7 @@
 | `percent`、`sort`、`hatch`、`direct`、`color`、`color_by_x` | 百分比、排序、網紋、線尾標名、單一顏色、依橫軸分色 |
 | `center`、`zscore`、`cmap`、`full`、`method` | 熱圖與相關矩陣 |
 | `tolerance`、`loadings`、`bins`、`normal`、`fc`、`alpha`、`top` | parity、pca、hist／density2d、volcano |
-| `horizontal`、`threshold`、`top`（pareto） | 橫式長條、累積門檻（預設 80）、保留前幾名 |
+| `horizontal`、`threshold`、`top`、`tick_step`（pareto） | 橫式長條、累積門檻（預設 80）、保留前幾名、數值軸刻度間隔（預設自動） |
 | `z`、`zlabel`、`zlim`、`elev`、`azim`、`persp` | 三維圖高度欄、軸名、範圍、仰角（預設 24）、方位角（預設 −58）、改用透視投影 |
 | `value`、`fill`、`fit`、`levels` | 以顏色表示的數值欄、三角圖整面填色、quadratic 模型、等高線層數 |
 | `guide`、`label`、`normalize`、`corner_labels` | 三角圖引導線對象、名稱欄、換算為百分比、三軸名稱 |

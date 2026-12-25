@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 CSChangtw
-"""dataplot.py — 資料分析圖繪製引擎 v1.3.2（plot-data-analysis-figures）
+"""dataplot.py — 資料分析圖繪製引擎 v1.4.0（plot-data-analysis-figures）
 
 子指令
   inspect    資料檔 [--goal 目的]                      盤點欄位、缺值、樣本數並推薦圖型
@@ -24,13 +24,14 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import patheffects
 from matplotlib import font_manager as fm
 from matplotlib.colors import LinearSegmentedColormap, to_rgb, to_hex, TwoSlopeNorm
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Ellipse, Rectangle
 from scipy import stats
 
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 MM = 1 / 25.4
 INK, MUTED, GRID = "#222222", "#6B6B6B", "#E3E3E3"
 
@@ -1613,15 +1614,33 @@ def ellipsoid(ax, P, c):
 OTHER = ("其他", "其它", "Other", "Others", "other", "others")
 
 
+def pareto_axis(vmax, step=None, whole=True):
+    """柏拉圖數值軸：最大刻度＝最大數值無條件捨去至整十數＋一個刻度間隔（126、間隔 20 → 140）。
+    間隔優先取可整除該整十數者；無適當間隔時改捨去至間隔的倍數，使軸端必為刻度且高於最大數值。"""
+    end = lambda q: (np.floor(vmax / q + 1e-9) + 1) * q
+    if step is None:
+        k = 10.0 ** np.floor(np.log10(vmax))
+        base = np.floor(vmax / 10 + 1e-9) * 10
+        def pick(ms, exact):
+            c = [m * e for e in (k / 10, k) for m in ms]
+            c = [q for q in c if 4 <= round(end(q) / q) <= 10 and not (whole and abs(q - round(q)) > 1e-9)]
+            if exact:
+                c = [q for q in c if q >= 10 and abs(base / q - round(base / q)) < 1e-9]
+            return min(c, key=lambda q: abs(end(q) / q - 7)) if c else None
+        step = pick((1, 2, 2.5, 5), True) or pick((3, 4, 6), True) or pick((1, 2, 2.5, 5), False) or (1.0 if whole else k / 2)
+    n = int(round(end(step) / step))
+    return n * step, np.arange(n + 1) * step
+
+
 def g_pareto(ax, df, p, ctx):
     """柏拉圖：由大到小排列＋累積百分比。預設縱式柱狀；horizontal 為橫式長條。
-    累積軸＝數值軸 ÷ 合計，兩軸鎖定比例，屬同一個量，不是雙縱軸疊圖。"""
+    長條相接並貼齊兩側座標軸；數值軸依最大數值取刻度（pareto_axis），累積軸固定 0–100%，兩軸同以 0 起、同高到頂。"""
     need(p, "x")
     x, y, hz = p["x"], p.get("y"), bool(p.get("horizontal"))
     if p.get("group"):
         raise PlotError("pareto 不支援 group；要比較兩期或兩單位，請以 compose 並列兩張柏拉圖")
     if p.get("xlim") or p.get("ylim"):
-        raise PlotError("pareto 不接受 xlim、ylim：累積軸固定 0–100%，數值軸固定 0–合計")
+        raise PlotError("pareto 不接受 xlim、ylim：累積軸固定 0–100%，數值軸上限由最大數值與刻度間隔決定；要改間隔請用 tick_step")
     if y and len(aslist(y)) > 1:
         raise PlotError("pareto 一次只畫一個數值欄；件數與金額請分成兩張")
     d = clean(df, [x, y], ctx, p["id"], [y])
@@ -1665,34 +1684,59 @@ def g_pareto(ax, df, p, ctx):
     n = len(v)
     c1, c2, cl = p.get("color") or ctx.pal[0], "#B4BCC4", ctx.pal[1] if ctx.pal is not PALETTES["mono"] else INK
     pos, col = np.arange(n), [c1 if i < k else c2 for i in range(n)]
-    f0, lim = max(ctx.fs - .5, ctx.j["fmin"]), tot
+    f0 = max(ctx.fs - .5, ctx.j["fmin"])
+    step = float(p["tick_step"]) if p.get("tick_step") else None
+    if step is not None and (step <= 0 or v.max() / step > 20):
+        raise PlotError("tick_step 須大於 0，且刻度不超過 20 格")
+    lim, ticks = pareto_axis(float(v.max()), step, bool(np.allclose(v, np.round(v))))
     fmt = lambda q: f"{q:,.{p['digits']}f}" if p.get("digits") is not None else f"{q:,.0f}" if np.allclose(v, np.round(v)) else f"{q:,.4g}"
     (ax.barh if hz else ax.bar)(pos, v, 1.0, color=col, edgecolor=INK, linewidth=.5, zorder=2)   # 類別間距 0，以細框線分界
-    ct = cum / 100 * tot
-    ax.plot(*((ct, pos) if hz else (pos, ct)), color=cl, lw=ctx.lw, marker="o", ms=3.6, mec="white", mew=.5, zorder=5, clip_on=False)
-    (ax.axvline if hz else ax.axhline)(th / 100 * tot, color=MUTED, lw=.7, ls="--", zorder=1)
+    ct = cum / 100 * lim
+    ax.plot(*((ct, pos) if hz else (pos, ct)), color=cl, lw=ctx.lw, marker="o", ms=3.6, mec="white", mew=.5, zorder=5, clip_on=False,
+            path_effects=[patheffects.withStroke(linewidth=ctx.lw + 1.4, foreground="white")])   # 白邊使折線在深色長條上仍可辨
+    (ax.axvline if hz else ax.axhline)(th / 100 * lim, color=MUTED, lw=.7, ls="--", zorder=3)
     lum = np.dot(to_rgb(c1), [.299, .587, .114])
     for i in range(n):
-        inside = v[i] > tot * (.1 if hz else .13 if i else .085)  # 第一項之累積點與長條頂端重合，故數值寫在條內
-        ink = ("white" if lum < .6 else INK) if i < k and inside else INK
+        g, c = v[i] / lim, cum[i] / 100           # 以軸長為 1；依序試條外、條內頂端、條底，取不碰折線點與百分比者
+        txt = fmt(v[i])
         if hz:
-            ax.annotate(fmt(v[i]), (v[i], i), xytext=(-3 if inside else 3, 0), textcoords="offset points", ha="right" if inside else "left", va="center", color=ink, fontsize=f0, zorder=6)
+            w_, wp = .026 * len(txt) + .02, .17
+            busy = [(c - wp - .02, c + .025) if cum[i] > 85 else (c - .025, c + wp + .02)]
         else:
-            ax.annotate(fmt(v[i]), (i, v[i]), xytext=(0, -3 if inside else 2), textcoords="offset points", ha="center", va="top" if inside else "bottom", color=ink, fontsize=f0, zorder=6)
-        if i or inside:
-            if hz:                              # 接近 100% 時改放折線另一側，避免超出座標框
-                off, ha, va = ((-4, -3), "right", "center") if cum[i] > 85 else ((4, 3), "left", "center")
-            else:
-                off, ha, va = ((1, -3), "left", "top") if cum[i] > 90 else ((1, 3), "right", "bottom")
-            t = ax.annotate(f"{cum[i]:.1f}%" if i < n - 1 else "100%", (ct[i], i) if hz else (i, ct[i]), xytext=off, textcoords="offset points", ha=ha, va=va, fontsize=f0, color=INK, zorder=6,
-                        bbox=dict(fc="white", ec="none", alpha=.75, pad=.3), annotation_clip=False)
-            t._thin = (0 if i == n - 1 else 1 if i < k else 2, i)   # 擁擠時依序保留：末項、重點項目、其餘
+            w_ = .085
+            busy = [(c - .125, c + .03) if i == 0 or cum[i] > 90 else (c - .03, c + .115)]
+        opt = {"out": (g, g + w_), "in": (g - w_, g), "base": (0, w_)}
+        ok = [q for q, (l0, l1) in opt.items() if l1 <= 1 and l0 >= 0 and (q == "out" or g >= w_) and all(l1 <= b0 or l0 >= b1 for b0, b1 in busy)]
+        put = ok[0] if ok else "in" if g >= w_ else "out"
+        ink = ("white" if lum < .6 else INK) if i < k and put != "out" else INK
+        bx = dict(fc="white", ec="none", alpha=.85, pad=.2) if put == "out" else None
+        at, d_ = (0 if put == "base" else v[i]), -3 if put == "in" else 3
+        if hz:
+            ax.annotate(txt, (at, i), xytext=(d_, 0), textcoords="offset points", ha="right" if put == "in" else "left", va="center", color=ink, fontsize=f0, zorder=6, bbox=bx)
+        else:
+            ax.annotate(txt, (i, at), xytext=(0, d_ if put != "out" else 2), textcoords="offset points", ha="center", va="top" if put == "in" else "bottom", color=ink, fontsize=f0, zorder=6, bbox=bx)
+        if hz:                                  # 接近 100% 時改放折線另一側，避免超出座標框
+            xy, off, ha, va = ((ct[i], i), (-4, -3), "right", "center") if cum[i] > 85 else ((ct[i], i), (4, 3), "left", "center")
+            if i == 0:
+                off = (4, 0)
+        elif i == 0:                            # 首末標籤貼座標軸內側，因為長條已與座標軸相接
+            xy, off, ha, va = (-.5, ct[i]), (2, -4), "left", "top"
+        elif i == n - 1:
+            xy, off, ha, va = (n - .5, ct[i]), (-2, -5), "right", "top"
+        elif cum[i] > 90:
+            xy, off, ha, va = (i, ct[i]), (0, -4), "center", "top"
+        else:
+            xy, off, ha, va = (i, ct[i]), (1, 3), "right", "bottom"
+        t = ax.annotate(f"{cum[i]:.1f}%" if i < n - 1 else "100%", xy, xytext=off, textcoords="offset points", ha=ha, va=va, fontsize=f0, color=INK, zorder=6,
+                        bbox=dict(fc="white", ec="none", alpha=.85, pad=.3), annotation_clip=False)
+        t._thin = (0 if i == n - 1 else 1 if i < k else 2, i)   # 擁擠時依序保留：末項、重點項目、其餘
     name = y or ctx.t("次數", "Count")
-    pct = dict(functions=(lambda q: q / tot * 100, lambda q: q * tot / 100))
+    pct = dict(functions=(lambda q: q / lim * 100, lambda q: q * lim / 100))
     if hz:
         ax.set_yticks(pos, names)
-        ax.set_ylim(n - .4, -.6)
+        ax.set_ylim(n - .5, -.5)          # 長條貼齊上下座標軸
         ax.set_xlim(0, lim)
+        ax.set_xticks(ticks)
         ax.tick_params(axis="y", length=0)
         sec = ax.secondary_xaxis("top", **pct)
         sec.set_xticks(range(0, 101, 20))
@@ -1700,9 +1744,9 @@ def g_pareto(ax, df, p, ctx):
         p["xlabel"], p["ylabel"] = p.get("xlabel") or name, p.get("ylabel") or ""
     else:
         ax.set_xticks(pos, names)
-        m_ = .5 if ctx.fs > 8 else .25 if n > 8 else 0        # 字級大或項目多時加寬兩側，避免首末標籤壓到座標軸
-        ax.set_xlim(-1.0 - m_, n + m_)
+        ax.set_xlim(-.5, n - .5)          # 長條貼齊左右座標軸
         ax.set_ylim(0, lim)
+        ax.set_yticks(ticks)
         sec = ax.secondary_yaxis("right", **pct)
         sec.set_yticks(range(0, 101, 20))
         sec.set_ylabel(ctx.t("累積百分比 (%)", "Cumulative (%)"))
@@ -2277,7 +2321,7 @@ def panel_args(a):
     a.add_argument("--refs"); a.add_argument("--hline"); a.add_argument("--center", type=float); a.add_argument("--cmap"); a.add_argument("--bins"); a.add_argument("--tolerance")
     a.add_argument("--digits", type=int); a.add_argument("--fc"); a.add_argument("--alpha"); a.add_argument("--top"); a.add_argument("--method"); a.add_argument("--interval-label")
     a.add_argument("--z"); a.add_argument("--value", help="以顏色表示之數值欄"); a.add_argument("--zlabel"); a.add_argument("--zlim"); a.add_argument("--elev", type=float); a.add_argument("--azim", type=float)
-    a.add_argument("--guide", help="ternary 引導線：label 名稱或列序號"); a.add_argument("--corner-labels"); a.add_argument("--levels", type=int); a.add_argument("--threshold", type=float, help="pareto 累積門檻，預設 80")
+    a.add_argument("--guide", help="ternary 引導線：label 名稱或列序號"); a.add_argument("--corner-labels"); a.add_argument("--levels", type=int); a.add_argument("--threshold", type=float, help="pareto 累積門檻，預設 80"); a.add_argument("--tick-step", type=float, help="pareto 數值軸刻度間隔")
     a.add_argument("--value-label"); a.add_argument("--color"); a.add_argument("--inside-legend"); a.add_argument("--sheet")
     for f in ("percent", "values", "hatch", "sort", "zscore", "direct", "normal", "loadings", "full", "same-scale", "xlog", "ylog", "ordered", "color-by-x", "normalize", "fill", "floor", "stems", "persp", "cumulative", "ellipsoid", "horizontal"):
         a.add_argument("--" + f, action="store_true", default=None)

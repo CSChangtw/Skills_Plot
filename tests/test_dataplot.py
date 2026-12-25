@@ -126,8 +126,9 @@ go('plot s/defects.csv --type pareto --x 缺失項目 --y 件數 --horizontal -o
 for hz in (False,True):
     F=D.build({"panels":[{"type":"pareto","data":DF,"x":"缺失項目","y":"件數","horizontal":hz}]});A0=F[1]["a"];se=A0.child_axes[0]
     l=A0.get_xlim() if hz else A0.get_ylim();l2=se.get_xlim() if hz else se.get_ylim()
-    ck(f"兩軸鎖定比例 hz={hz}",np.allclose(np.array(l)/176*100,l2) and l[0]==0)
-    ck(f"折線末點=合計 hz={hz}",abs((A0.lines[0].get_xdata() if hz else A0.lines[0].get_ydata())[-1]-176)<1e-9)
+    ck(f"數值軸0–70、累積軸0–100 hz={hz}",np.allclose(l,(0,70)) and np.allclose(l2,(0,100)))
+    ck(f"折線對累積軸 hz={hz}",np.allclose((A0.lines[0].get_xdata() if hz else A0.lines[0].get_ydata())/70*100,np.cumsum(val)/176*100))
+    c=sorted(A0.get_ylim() if hz else A0.get_xlim());B=A0.patches[:8];e0=[b.get_y() if hz else b.get_x() for b in B];ck(f"長條貼齊座標軸 hz={hz}",np.allclose(c,(min(e0),max(e0)+1)))
     w_=[b.get_width() if hz else b.get_height() for b in A0.patches[:8]];ck(f"長條值 hz={hz}",np.allclose(w_,val))
 if True:
     F=D.build({"panels":[{"type":"pareto","data":DF,"x":"缺失項目","y":"件數","horizontal":True}]});yy=F[1]["a"].get_ylim();ck("橫式最大項在上",yy[0]>yy[1])
@@ -140,6 +141,10 @@ for hz in (False,True):
     ck(f"累積軸恰為0–100 hz={hz}",np.allclose(se.get_xlim() if hz else se.get_ylim(),(0,100)) and list(se.get_xticks() if hz else se.get_yticks())==[0,20,40,60,80,100])
     B=[(b.get_y(),b.get_height()) if hz else (b.get_x(),b.get_width()) for b in A0.patches[:8]];ck(f"類別間距0 hz={hz}",all(abs(B[i][0]+B[i][1]-B[i+1][0])<1e-9 for i in range(7)))
 ck("柏拉圖拒絕改軸範圍",go("plot s/defects.csv --type pareto --x 缺失項目 --y 件數 --ylim 20,190 -o q")[0]==2)
-for n,c in {"負值":"plot k.csv --type pareto --x g --y n","單一項目":"plot few.csv --type pareto --x x --y y --where x==2","分組":"plot s/defects.csv --type pareto --x 缺失項目 --y 件數 --group 缺失項目","兩數值欄":'plot s/defects.csv --type pareto --x 缺失項目 --y "件數,改善費用 (千元)"'}.items():
+ck("最大刻度 126/20=140",D.pareto_axis(126,20)[0]==140 and D.pareto_axis(126)[0]==140 and D.pareto_axis(126)[1][1]==20)
+ck("最大刻度＝捨去整十數＋間隔",all(D.pareto_axis(m)[0]==m//10*10+D.pareto_axis(m)[1][1] for m in (64,99,100,126,210,250,480)))
+ck("軸端為刻度且高於最大值",all(D.pareto_axis(m,whole=float(m).is_integer())[0]>m and 4<=len(D.pareto_axis(m,whole=float(m).is_integer())[1])-1<=10 for m in [*range(4,3000),12345,.8,.034,7.5,1e6]))
+F=D.build({"panels":[{"type":"pareto","data":pd.DataFrame({"i":list("abc"),"v":[126,50,20]}),"x":"i","y":"v","tick_step":20}]});ck("tick_step 指定間隔",F[1]["a"].get_ylim()==(0,140) and list(F[1]["a"].get_yticks())==list(range(0,141,20)))
+for n,c in {"間隔為負":"plot s/defects.csv --type pareto --x 缺失項目 --y 件數 --tick-step -5","負值":"plot k.csv --type pareto --x g --y n","單一項目":"plot few.csv --type pareto --x x --y y --where x==2","分組":"plot s/defects.csv --type pareto --x 缺失項目 --y 件數 --group 缺失項目","兩數值欄":'plot s/defects.csv --type pareto --x 缺失項目 --y "件數,改善費用 (千元)"'}.items():
     r,t_=go(c);ck("拒絕："+n,r==2 and "Traceback" not in t_,(r,t_))
 print(f"總合 {ok}/{ok+bad}")
