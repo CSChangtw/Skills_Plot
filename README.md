@@ -5,13 +5,15 @@
 
 ![圖型總覽](examples/images/chart_gallery.png)
 
+網站首頁：<https://cschangtw.github.io/Skills_Plot/>
+
 ## 下載與安裝
 
 | 平台 | 檔案 | 安裝方式 |
 |---|---|---|
 | Claude | [plot-data-analysis-figures.zip](dist/plot-data-analysis-figures.zip) | Plugins → Add → Upload plugin；舊版介面為 Customize → Skills → + → Upload a skill |
 | Gemini | [plot-data-analysis-figures.zip](dist/plot-data-analysis-figures.zip) | 限個人 Google 帳號；Settings → Skills → Upload，再回清單確認已出現；檔名不可更改 |
-| 安裝操作手冊 | [install_manual.html](dist/install_manual.html) | 下載後以瀏覽器開啟 |
+| 安裝操作手冊 | [install_manual.html](https://cschangtw.github.io/Skills_Plot/dist/install_manual.html) | 線上閱讀；也可由 `dist/` 下載 |
 
 ## 功能
 
@@ -48,6 +50,7 @@ python plot-data-analysis-figures/scripts/dataplot.py compose examples/pareto.js
 
 | 路徑 | 內容 |
 |---|---|
+| `index.html` | 網站首頁 |
 | `plot-data-analysis-figures/` | 技能原始檔 |
 | `dist/` | 安裝檔與說明書 |
 | `examples/` | 規格檔、模擬資料、成品圖 |
