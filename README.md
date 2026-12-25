@@ -1,7 +1,7 @@
 # Skills_Plot
 數據分析2D、3D繪圖技能
 
-**工程數據分析繪圖技能**（`plot-data-analysis-figures`）v1.4.0：把 CSV、Excel 或貼上的數值畫成論文、報告等級的統計圖，可用於 Claude 與 Gemini，也可在本機以 Python 執行。
+**工程數據分析繪圖技能**（`plot-data-analysis-figures`）v1.5.0：把 CSV、Excel 或貼上的數值畫成論文、報告等級的統計圖，可用於 Claude 與 Gemini，也可在本機以 Python 執行。
 
 ![圖型總覽](examples/images/chart_gallery.png)
 

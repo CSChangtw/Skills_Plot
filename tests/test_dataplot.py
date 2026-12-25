@@ -127,7 +127,8 @@ for hz in (False,True):
     F=D.build({"panels":[{"type":"pareto","data":DF,"x":"缺失項目","y":"件數","horizontal":hz}]});A0=F[1]["a"];se=A0.child_axes[0]
     l=A0.get_xlim() if hz else A0.get_ylim();l2=se.get_xlim() if hz else se.get_ylim()
     ck(f"數值軸0–70、累積軸0–100 hz={hz}",np.allclose(l,(0,70)) and np.allclose(l2,(0,100)))
-    ck(f"折線對累積軸 hz={hz}",np.allclose((A0.lines[0].get_xdata() if hz else A0.lines[0].get_ydata())/70*100,np.cumsum(val)/176*100))
+    ck(f"折線對累積軸 hz={hz}",np.allclose((A0.lines[0].get_xdata() if hz else A0.lines[0].get_ydata())/70*100,np.r_[0,np.cumsum(val)/176*100]))
+    L=A0.lines[0];pp=L.get_ydata() if hz else L.get_xdata();ck(f"累積點在柱右緣／條下緣且自0起 hz={hz}",np.allclose(pp,[-.5]+[(b.get_y()+b.get_height()) if hz else (b.get_x()+b.get_width()) for b in A0.patches[:8]]))
     c=sorted(A0.get_ylim() if hz else A0.get_xlim());B=A0.patches[:8];e0=[b.get_y() if hz else b.get_x() for b in B];ck(f"長條貼齊座標軸 hz={hz}",np.allclose(c,(min(e0),max(e0)+1)))
     w_=[b.get_width() if hz else b.get_height() for b in A0.patches[:8]];ck(f"長條值 hz={hz}",np.allclose(w_,val))
 if True:

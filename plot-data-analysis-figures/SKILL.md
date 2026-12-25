@@ -6,7 +6,7 @@ license: MIT（見 LICENSE.txt）
 
 # 資料分析圖繪製大師
 
-版本：1.4.0｜整理日期：2026-12-25｜來源：〈GPT-6.3 Astra 用這 6 個 Skill，20 分鐘完成 Nature 資料圖〉所列 6 項工具，經逐一查閱公開儲存庫後重新撰寫（採用內容、授權與矛盾裁定見 references/sources_license.md）
+版本：1.5.0｜整理日期：2026-12-25｜來源：〈GPT-6.3 Astra 用這 6 個 Skill，20 分鐘完成 Nature 資料圖〉所列 6 項工具，經逐一查閱公開儲存庫後重新撰寫（採用內容、授權與矛盾裁定見 references/sources_license.md）
 
 ## 工作流程（逐項確認）
 

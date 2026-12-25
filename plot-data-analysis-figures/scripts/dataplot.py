@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 CSChangtw
-"""dataplot.py — 資料分析圖繪製引擎 v1.4.0（plot-data-analysis-figures）
+"""dataplot.py — 資料分析圖繪製引擎 v1.5.0（plot-data-analysis-figures）
 
 子指令
   inspect    資料檔 [--goal 目的]                      盤點欄位、缺值、樣本數並推薦圖型
@@ -24,14 +24,13 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import patheffects
 from matplotlib import font_manager as fm
 from matplotlib.colors import LinearSegmentedColormap, to_rgb, to_hex, TwoSlopeNorm
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Ellipse, Rectangle
 from scipy import stats
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 MM = 1 / 25.4
 INK, MUTED, GRID = "#222222", "#6B6B6B", "#E3E3E3"
 
@@ -1634,7 +1633,8 @@ def pareto_axis(vmax, step=None, whole=True):
 
 def g_pareto(ax, df, p, ctx):
     """柏拉圖：由大到小排列＋累積百分比。預設縱式柱狀；horizontal 為橫式長條。
-    長條相接並貼齊兩側座標軸；數值軸依最大數值取刻度（pareto_axis），累積軸固定 0–100%，兩軸同以 0 起、同高到頂。"""
+    長條相接並貼齊兩側座標軸；數值軸依最大數值取刻度（pareto_axis），累積軸固定 0–100%，兩軸同以 0 起、同高到頂。
+    累積點取在縱柱右側邊線、橫條下側邊線，折線自 0 點起。"""
     need(p, "x")
     x, y, hz = p["x"], p.get("y"), bool(p.get("horizontal"))
     if p.get("group"):
@@ -1692,19 +1692,25 @@ def g_pareto(ax, df, p, ctx):
     fmt = lambda q: f"{q:,.{p['digits']}f}" if p.get("digits") is not None else f"{q:,.0f}" if np.allclose(v, np.round(v)) else f"{q:,.4g}"
     (ax.barh if hz else ax.bar)(pos, v, 1.0, color=col, edgecolor=INK, linewidth=.5, zorder=2)   # 類別間距 0，以細框線分界
     ct = cum / 100 * lim
-    ax.plot(*((ct, pos) if hz else (pos, ct)), color=cl, lw=ctx.lw, marker="o", ms=3.6, mec="white", mew=.5, zorder=5, clip_on=False,
-            path_effects=[patheffects.withStroke(linewidth=ctx.lw + 1.4, foreground="white")])   # 白邊使折線在深色長條上仍可辨
+    edge = pos + .5                           # 該項的累積值在其長條結束處才成立
+    lx, ly = np.r_[0, ct], np.r_[-.5, edge]
+    ax.plot(*((lx, ly) if hz else (ly, lx)), color=cl, lw=ctx.lw, marker="o", markevery=range(1, n + 1), ms=3.6, mec="white", mew=.5, zorder=5, clip_on=False)
+    ax.plot(*((lx, ly) if hz else (ly, lx)), color="white", lw=ctx.lw + 1.4, zorder=4.5)   # 白底線使折線在深色長條上仍可辨
     (ax.axvline if hz else ax.axhline)(th / 100 * lim, color=MUTED, lw=.7, ls="--", zorder=3)
     lum = np.dot(to_rgb(c1), [.299, .587, .114])
     for i in range(n):
-        g, c = v[i] / lim, cum[i] / 100           # 以軸長為 1；依序試條外、條內頂端、條底，取不碰折線點與百分比者
+        g, c, c0 = v[i] / lim, cum[i] / 100, (cum[i - 1] / 100 if i else 0)   # 以軸長為 1；依序試條外、條內頂端、條底，取不碰折線與百分比者
         txt = fmt(v[i])
+        mid, sl = (c + c0) / 2, (c - c0) * .25
+        busy = [(mid - sl - .015, mid + sl + .015)]                          # 折線通過長條中央的範圍
         if hz:
-            w_, wp = .026 * len(txt) + .02, .17
-            busy = [(c - wp - .02, c + .025) if cum[i] > 85 else (c - .025, c + wp + .02)]
+            w_ = .026 * len(txt) + .02
+            low = c - (c - c0) * min(1, .07 * n)
+            busy.append((c, c + .19) if c <= .85 and i < n - 1 else (low - .2, low))
         else:
             w_ = .085
-            busy = [(c - .125, c + .03) if i == 0 or cum[i] > 90 else (c - .03, c + .115)]
+            low = c - (c - c0) * min(1, .14 * n)
+            busy.append((c + .01, c + .125) if c <= .9 else (low - .12, low))
         opt = {"out": (g, g + w_), "in": (g - w_, g), "base": (0, w_)}
         ok = [q for q, (l0, l1) in opt.items() if l1 <= 1 and l0 >= 0 and (q == "out" or g >= w_) and all(l1 <= b0 or l0 >= b1 for b0, b1 in busy)]
         put = ok[0] if ok else "in" if g >= w_ else "out"
@@ -1716,17 +1722,18 @@ def g_pareto(ax, df, p, ctx):
         else:
             ax.annotate(txt, (i, at), xytext=(0, d_ if put != "out" else 2), textcoords="offset points", ha="center", va="top" if put == "in" else "bottom", color=ink, fontsize=f0, zorder=6, bbox=bx)
         if hz:                                  # 接近 100% 時改放折線另一側，避免超出座標框
-            xy, off, ha, va = ((ct[i], i), (-4, -3), "right", "center") if cum[i] > 85 else ((ct[i], i), (4, 3), "left", "center")
-            if i == 0:
-                off = (4, 0)
-        elif i == 0:                            # 首末標籤貼座標軸內側，因為長條已與座標軸相接
-            xy, off, ha, va = (-.5, ct[i]), (2, -4), "left", "top"
-        elif i == n - 1:
-            xy, off, ha, va = (n - .5, ct[i]), (-2, -5), "right", "top"
+            if cum[i] > 85:
+                xy, off, ha, va = (low * lim, i + .5), (-5, 2), "right", "bottom"
+            else:
+                xy, off, ha, va = (ct[i], i + .5), (4, 3), "left", "center"
+        elif cum[i] > 90 and (i or n == 1):     # 放在折線下方、本項長條的欄寬內
+            xy, off, ha, va = (i + .5, low * lim), (-2, -4), "right", "top"
         elif cum[i] > 90:
-            xy, off, ha, va = (i, ct[i]), (0, -4), "center", "top"
+            xy, off, ha, va = (i + .5, ct[i]), (3, -4), "left", "top"
+        elif i == 0 and n * ctx.fs > 48:         # 長條較窄時，首項標籤貼座標軸內側，避免壓到軸刻度
+            xy, off, ha, va = (-.5, ct[i]), (2, 3), "left", "bottom"
         else:
-            xy, off, ha, va = (i, ct[i]), (1, 3), "right", "bottom"
+            xy, off, ha, va = (i + .5, ct[i]), (-1, 3), "right", "bottom"
         t = ax.annotate(f"{cum[i]:.1f}%" if i < n - 1 else "100%", xy, xytext=off, textcoords="offset points", ha=ha, va=va, fontsize=f0, color=INK, zorder=6,
                         bbox=dict(fc="white", ec="none", alpha=.85, pad=.3), annotation_clip=False)
         t._thin = (0 if i == n - 1 else 1 if i < k else 2, i)   # 擁擠時依序保留：末項、重點項目、其餘
